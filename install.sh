@@ -107,7 +107,7 @@ apply_ui() {
     fetch_file "config/termux.properties" "$TERMUX_DIR/termux.properties"
 
     info "downloading JetBrainsMono Nerd Font..."
-    curl -fsSL "${GH_BASE}/ryanoasis/nerd-fonts/raw/HEAD/patched-fonts/JetBrainsMono/Ligatures/Regular/JetBrainsMonoNerdFont-Regular.ttf" \
+    curl -fsSL "${GH_BASE}/ryanoasis/nerd-fonts/raw/HEAD/patched-fonts/JetBrainsMono/Regular/JetBrainsMonoNerdFont-Regular.ttf" \
         -o "$TERMUX_DIR/font.ttf"
 
     info "applying telemetry header, prompt & developer toolkit..."
