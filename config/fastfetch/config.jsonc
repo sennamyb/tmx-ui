@@ -1,0 +1,17 @@
+{
+  "logo": {
+    "type": "none"
+  },
+  "display": {
+    "separator": " ▸ "
+  },
+  "modules": [
+    { "type": "custom",   "format": "┌─ \u001b[1;31mTMX-UI\u001b[0m \u001b[0;90m// WORKSTATION\u001b[0m ──────────────────────┐" },
+    { "type": "os",       "key": "│ \u001b[1;37mSYS\u001b[0m  ", "format": "{2} ({3})" },
+    { "type": "host",     "key": "│ \u001b[1;37mHW\u001b[0m   ", "format": "{1}" },
+    { "type": "kernel",   "key": "│ \u001b[1;37mKRNL\u001b[0m ", "format": "{2}" },
+    { "type": "memory",   "key": "│ \u001b[1;37mMEM\u001b[0m  " },
+    { "type": "disk",     "key": "│ \u001b[1;37mDISK\u001b[0m ", "folders": "/storage/emulated" },
+    { "type": "custom",   "format": "└──────────────────────────────────────────┘" }
+  ]
+}

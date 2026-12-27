@@ -1,0 +1,32 @@
+# tmx-ui pro workstation zsh configuration
+export PATH="$HOME/.local/bin:$PATH"
+
+HISTFILE="$HOME/.zsh_history"
+HISTSIZE=10000
+SAVEHIST=10000
+setopt SHARE_HISTORY HIST_IGNORE_DUPS
+
+# Developer aliases
+alias ls='ls --color=auto'
+alias ll='ls -lah --color=auto'
+alias gs='git status -sb'
+alias gl='git log --oneline -n 10'
+alias cls='clear'
+alias update='pkg update && pkg upgrade'
+
+# Load Zsh Autosuggestions & Syntax Highlighting
+PLUGIN_DIR="$HOME/.config/tmx-ui/plugins"
+[[ -f "$PLUGIN_DIR/zsh-autosuggestions/zsh-autosuggestions.zsh" ]] && source "$PLUGIN_DIR/zsh-autosuggestions/zsh-autosuggestions.zsh"
+[[ -f "$PLUGIN_DIR/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh" ]] && source "$PLUGIN_DIR/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh"
+
+# Compact system telemetry header
+fastfetch
+
+# Initialize Pro Starship prompt
+eval "$(starship init zsh)"
+
+# Load workstation quality-of-life utilities
+[[ -f "$HOME/.config/tmx-ui/tools.zsh" ]] && source "$HOME/.config/tmx-ui/tools.zsh"
+
+# Load interactive '/' command palette
+[[ -f "$HOME/.config/tmx-ui/palette.zsh" ]] && source "$HOME/.config/tmx-ui/palette.zsh"
