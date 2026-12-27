@@ -23,7 +23,7 @@ bash -c "$(curl -fsSL https://github.com/sennamyb/tmx-ui/blob/main/install.sh)"
 or clone locally:
 
 ```bash
-git clone https://github.com
+git clone https://github.com/sennamyb/tmx-ui.git
 cd tmx-ui
 bash install.sh
 ```
