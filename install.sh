@@ -8,7 +8,7 @@
 set -e
 
 GH_BASE="https://github.com"
-RAW_BASE="https://githubusercontent.com"
+RAW_BASE="https://raw.githubusercontent.com"
 REPO_RAW="${RAW_BASE}/sennamyb/tmx-ui/main"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
@@ -133,6 +133,7 @@ main() {
     echo -e "  ${Y}[3]${NC} Restore Default     ${DIM}(revert to original backup)${NC}"
     echo -e "  ${DIM}[0]${NC} Exit\n"
 
+    exec </dev/tty
     read -rp "Enter choice [0-3]: " choice
 
     case $choice in
