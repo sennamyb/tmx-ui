@@ -17,7 +17,7 @@ precision workstation overhaul & developer toolkit for termux. built to transfor
 run this single command inside termux:
 
 ```bash
-bash -c "$(curl -fsSL https://githubusercontent.com)"
+bash -c "$(curl -fsSL https://github.com/sennamyb/tmx-ui/blob/main/install.sh)"
 ```
 
 or clone locally:
