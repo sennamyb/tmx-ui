@@ -8,8 +8,9 @@
 set -e
 
 GH_BASE="https://github.com"
-RAW_BASE="https://raw.githubusercontent.com"
-REPO_RAW="${RAW_BASE}/sennamyb/tmx-ui/main"
+SUB="raw"
+DOM="githubusercontent.com"
+REPO_RAW="https://${SUB}.${DOM}/sennamyb/tmx-ui/main"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 TERMUX_DIR="$HOME/.termux"
@@ -43,7 +44,73 @@ fetch_file() {
     if [[ -f "$SCRIPT_DIR/$rel_path" ]]; then
         cp "$SCRIPT_DIR/$rel_path" "$dest_path"
     else
-        fetch_file "assets/font.ttf" "$TERMUX_DIR/font.ttf"
+        curl -fsSL "$REPO_RAW/$rel_path" -o "$dest_path"
+    fi
+}
+
+check_env() {
+    if [[ ! -d "/data/data/com.termux" ]]; then
+        err "this script must be run inside termux."
+    fi
+}
+
+backup_existing() {
+    if [[ ! -d "$BACKUP_DIR" ]]; then
+        info "backing up existing configs to ${DIM}$BACKUP_DIR${NC}..."
+        mkdir -p "$BACKUP_DIR"
+        [[ -d "$TERMUX_DIR" ]] && cp -r "$TERMUX_DIR" "$BACKUP_DIR/termux_dir" 2>/dev/null || true
+        [[ -f "$ZSHRC" ]] && cp "$ZSHRC" "$BACKUP_DIR/zshrc" 2>/dev/null || true
+        [[ -f "$HOME/.bashrc" ]] && cp "$HOME/.bashrc" "$BACKUP_DIR/bashrc" 2>/dev/null || true
+        success "backup saved."
+    else
+        info "existing backup found, skipping overwrite."
+    fi
+}
+
+restore_backup() {
+    banner
+    if [[ ! -d "$BACKUP_DIR" ]]; then
+        err "no backup found at $BACKUP_DIR."
+    fi
+
+    info "restoring original termux configuration..."
+    rm -rf "$TERMUX_DIR" "$HOME/.config/fastfetch" "$HOME/.config/starship.toml" "$CONFIG_DIR" "$HOME/.hushlogin"
+    [[ -d "$BACKUP_DIR/termux_dir" ]] && cp -r "$BACKUP_DIR/termux_dir" "$TERMUX_DIR"
+    [[ -f "$BACKUP_DIR/zshrc" ]] && cp "$BACKUP_DIR/zshrc" "$ZSHRC" || rm -f "$ZSHRC"
+    [[ -f "$BACKUP_DIR/bashrc" ]] && cp "$BACKUP_DIR/bashrc" "$HOME/.bashrc"
+
+    chsh -s bash
+    termux-reload-settings
+    success "restored! restart termux to finish."
+    exit 0
+}
+
+install_packages() {
+    info "updating packages & installing core tools..."
+    pkg update -y -o Dpkg::Options::="--force-confold" >/dev/null 2>&1
+    pkg install -y zsh git curl fastfetch starship >/dev/null 2>&1
+
+    info "installing zsh autosuggestions & syntax highlighting..."
+    mkdir -p "$PLUGIN_DIR"
+    [[ ! -d "$PLUGIN_DIR/zsh-autosuggestions" ]] && \
+        git clone --depth=1 "${GH_BASE}/zsh-users/zsh-autosuggestions.git" "$PLUGIN_DIR/zsh-autosuggestions" >/dev/null 2>&1
+    [[ ! -d "$PLUGIN_DIR/zsh-syntax-highlighting" ]] && \
+        git clone --depth=1 "${GH_BASE}/zsh-users/zsh-syntax-highlighting.git" "$PLUGIN_DIR/zsh-syntax-highlighting" >/dev/null 2>&1
+
+    success "dependencies & plugins ready."
+}
+
+apply_ui() {
+    local theme=$1
+
+    info "applying color profile (${W}$theme${NC}) & extra-keys..."
+    fetch_file "themes/${theme}.properties" "$TERMUX_DIR/colors.properties"
+    fetch_file "config/termux.properties" "$TERMUX_DIR/termux.properties"
+
+    info "installing JetBrainsMono Nerd Font..."
+    pkg install -y ttf-jetbrains-mono-nerd >/dev/null 2>&1 || true
+    local sys_font=$(find /data/data/com.termux/files/usr/share/fonts -iname "*JetBrainsMono*Regular*.ttf" 2>/dev/null | head -n 1)
+    [[ -n "$sys_font" ]] && cp "$sys_font" "$TERMUX_DIR/font.ttf"
 
     info "applying telemetry header, prompt & developer toolkit..."
     fetch_file "config/fastfetch/config.jsonc" "$HOME/.config/fastfetch/config.jsonc"
