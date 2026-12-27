@@ -2,7 +2,7 @@
 
 # ==========================================================
 #  tmx-ui - Precision Workstation Overhaul for Termux
-#  Author : sennamyb (https://github.com)
+#  Author : sennamyb (https://github.com/sennamyb)
 # ==========================================================
 
 set -e
