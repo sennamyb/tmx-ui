@@ -27,8 +27,9 @@ gbuild() {
     # Auto-detect JAVA_HOME if java is not in PATH
     if ! command -v java >/dev/null 2>&1 && [[ -z "$JAVA_HOME" ]]; then
         local jdk_candidates=(
-            /data/data/com.termux/files/usr/lib/jvm/java-*
-            /data/data/com.tom.rv2ide/files/usr/lib/jvm/java-*
+            /data/data/com.termux/files/usr/lib/jvm/java-*(N)
+            /data/data/com.termux/files/usr/opt/openjdk*(N)
+            /data/data/com.tom.rv2ide/files/usr/lib/jvm/java-*(N)
         )
         for j in "${jdk_candidates[@]}"; do
             if [[ -x "$j/bin/java" ]]; then
