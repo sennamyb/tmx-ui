@@ -2,7 +2,7 @@
 #  tmx-ui // Full-Stack & Android Developer Utilities
 # ==========================================================
 
-# 1. Smart Gradle runner (supports path arg, /sdcard noexec & auto JAVA_HOME)
+# 1. Turbo Gradle runner (auto JAVA_HOME, /sdcard noexec bypass & build acceleration)
 gbuild() {
     local target_dir="$PWD"
     local task="assembleDebug"
@@ -46,8 +46,15 @@ gbuild() {
         return 1
     fi
 
-    echo -e "\033[1;31m[GRADLE]\033[0m running '$task' in $dir..."
-    (cd "$dir" && bash ./gradlew "$task")
+    # Turbo Gradle acceleration flags & JVM tuning
+    local cores=$(nproc 2>/dev/null || echo 4)
+    local extra_flags=(--daemon --parallel --max-workers="$cores" --build-cache)
+    [[ "$task" == "assembleDebug" ]] && extra_flags+=(-x lint -x test)
+
+    export GRADLE_OPTS="${GRADLE_OPTS:--Xmx2048m -XX:+UseParallelGC -Dfile.encoding=UTF-8}"
+
+    echo -e "\033[1;31m[GRADLE TURBO]\033[0m '$task' (${cores} threads + cache) in $dir..."
+    (cd "$dir" && bash ./gradlew "$task" "${extra_flags[@]}")
 }
 
 # 2. Auto-detect local Android NDK & export clang/cmake PATH
