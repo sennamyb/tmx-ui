@@ -2,17 +2,30 @@
 #  tmx-ui // Full-Stack & Android Developer Utilities
 # ==========================================================
 
-# 1. Smart Gradle runner (finds gradlew from any subdirectory)
+# 1. Smart Gradle runner (supports path arg & bypasses Android /sdcard noexec)
 gbuild() {
-    local task="${1:-assembleDebug}"
-    local dir="$PWD"
+    local target_dir="$PWD"
+    local task="assembleDebug"
+
+    if [[ -d "$1" ]]; then
+        target_dir="$(cd "$1" && pwd)"
+        task="${2:-assembleDebug}"
+    elif [[ -n "$1" ]]; then
+        task="$1"
+    fi
+
+    local dir="$target_dir"
     while [[ "$dir" != "/" && ! -f "$dir/gradlew" ]]; do
         dir="$(dirname "$dir")"
     done
-    [[ ! -f "$dir/gradlew" ]] && echo -e "\033[0;31m[-]\033[0m gradlew not found." && return 1
-    chmod +x "$dir/gradlew"
+
+    if [[ ! -f "$dir/gradlew" ]]; then
+        echo -e "\033[0;31m[-]\033[0m gradlew not found in $target_dir or parent directories."
+        return 1
+    fi
+
     echo -e "\033[1;31m[GRADLE]\033[0m running '$task' in $dir..."
-    (cd "$dir" && ./gradlew "$task")
+    (cd "$dir" && bash ./gradlew "$task")
 }
 
 # 2. Auto-detect local Android NDK & export clang/cmake PATH
