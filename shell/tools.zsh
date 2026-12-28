@@ -2,7 +2,7 @@
 #  tmx-ui // Full-Stack & Android Developer Utilities
 # ==========================================================
 
-# 1. Smart Gradle runner (supports path arg & bypasses Android /sdcard noexec)
+# 1. Smart Gradle runner (supports path arg, /sdcard noexec & auto JAVA_HOME)
 gbuild() {
     local target_dir="$PWD"
     local task="assembleDebug"
@@ -21,6 +21,27 @@ gbuild() {
 
     if [[ ! -f "$dir/gradlew" ]]; then
         echo -e "\033[0;31m[-]\033[0m gradlew not found in $target_dir or parent directories."
+        return 1
+    fi
+
+    # Auto-detect JAVA_HOME if java is not in PATH
+    if ! command -v java >/dev/null 2>&1 && [[ -z "$JAVA_HOME" ]]; then
+        local jdk_candidates=(
+            /data/data/com.termux/files/usr/lib/jvm/java-*
+            /data/data/com.tom.rv2ide/files/usr/lib/jvm/java-*
+        )
+        for j in "${jdk_candidates[@]}"; do
+            if [[ -x "$j/bin/java" ]]; then
+                export JAVA_HOME="$j"
+                export PATH="$JAVA_HOME/bin:$PATH"
+                echo -e "\033[0;32m[+]\033[0m auto-detected JAVA_HOME: $JAVA_HOME"
+                break
+            fi
+        done
+    fi
+
+    if ! command -v java >/dev/null 2>&1; then
+        echo -e "\033[0;31m[-]\033[0m java/jdk not found. install via: \033[1;37mpkg install openjdk-17\033[0m"
         return 1
     fi
 
